@@ -1,6 +1,7 @@
-/* Nieuwjaarsgroet met confetti: elk jaar op 1 januari (Belgische tijd), één keer per bezoek.
+/* Nieuwjaarsgroet met confetti: elk jaar van 1 tot en met 10 januari (Belgische tijd), één keer per bezoek.
    Testen op een andere dag of opnieuw afspelen: ?nieuwjaar achter de URL. */
 (function () {
+  const LAST_DAY = 10;
   const DURATION = 7500;
   const FADE = 600;
 
@@ -12,7 +13,7 @@
 
   const preview = new URLSearchParams(location.search).has("nieuwjaar");
   if (!preview) {
-    if (date.month !== 1 || date.day !== 1) return;
+    if (date.month !== 1 || date.day > LAST_DAY) return;
     try {
       if (sessionStorage.getItem(KEY)) return;
       sessionStorage.setItem(KEY, "1");
