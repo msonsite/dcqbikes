@@ -297,28 +297,42 @@
 
   /* Store open/closed status */
   let BELGIAN_HOLIDAYS = [];
+  let VACATION_PERIODS = [];
+  let CLOSING_DAYS = [];
+
+  function toIsoDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+  }
 
   function isOnVacation(currentDate) {
-    if (typeof VACATION_PERIODS === "undefined") return { isOnVacation: false };
-
-    const currentDateOnly = new Date(
-      currentDate.getFullYear(),
-      currentDate.getMonth(),
-      currentDate.getDate()
-    );
-
+    const today = toIsoDate(currentDate);
     for (const period of VACATION_PERIODS) {
-      const startDate = new Date(period.start[0], period.start[1] - 1, period.start[2]);
-      const endDate = new Date(period.end[0], period.end[1] - 1, period.end[2]);
-      startDate.setHours(0, 0, 0, 0);
-      endDate.setHours(23, 59, 59, 999);
-      currentDateOnly.setHours(0, 0, 0, 0);
-
-      if (currentDateOnly >= startDate && currentDateOnly <= endDate) {
-        return { isOnVacation: true, startDate, endDate };
+      if (!period || !period.van) continue;
+      const [start, end] = [period.van, period.tot || period.van].sort();
+      if (today >= start && today <= end) {
+        return {
+          isOnVacation: true,
+          startDate: new Date(`${start}T00:00:00`),
+          endDate: new Date(`${end}T00:00:00`),
+        };
       }
     }
     return { isOnVacation: false };
+  }
+
+  /* Filled in by the shop owner through Pages CMS (.pages.yml) */
+  async function loadClosingDays() {
+    try {
+      const response = await fetch("/data/sluitingsdagen.json", { cache: "no-cache" });
+      if (!response.ok) return;
+      const data = await response.json();
+      VACATION_PERIODS = data.verlof || [];
+      CLOSING_DAYS = data.sluitingsdagen || [];
+    } catch {
+      /* Without this file the normal opening hours apply */
+    }
   }
 
   async function loadHolidaysFromCSV() {
@@ -341,51 +355,13 @@
   }
 
   function getHolidayDateEntry(currentDate) {
-    if (typeof HOLIDAY_DATES === "undefined") return null;
-    const targetYear = currentDate.getFullYear();
-    const targetMonth = currentDate.getMonth() + 1;
-    const targetDay = currentDate.getDate();
-    const normalize = (value) => (typeof value === "string" ? parseInt(value, 10) : value);
-
-    for (const holiday of HOLIDAY_DATES) {
-      let year;
-      let month;
-      let day;
-      let message = "";
-
-      if (Array.isArray(holiday)) {
-        [year, month, day] = holiday;
-      } else if (holiday && typeof holiday === "object") {
-        if (Array.isArray(holiday.date)) {
-          [year, month, day] = holiday.date;
-        } else {
-          year = holiday.year;
-          month = holiday.month;
-          day = holiday.day;
-        }
-        message = holiday.message || holiday.label || "";
-      } else if (typeof holiday === "string" && holiday.includes("-")) {
-        const parts = holiday.split("-");
-        if (parts.length === 3) [year, month, day] = parts.map(normalize);
-      }
-
-      year = normalize(year);
-      month = normalize(month);
-      day = normalize(day);
-
-      if (year === targetYear && month === targetMonth && day === targetDay) {
-        return { message: message || null };
-      }
-    }
-    return null;
+    const today = toIsoDate(currentDate);
+    const entry = CLOSING_DAYS.find((day) => day && day.datum === today);
+    return entry ? { message: entry.reden || null } : null;
   }
 
   function isHoliday(currentDate) {
-    if (!BELGIAN_HOLIDAYS.length) return false;
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0");
-    const day = String(currentDate.getDate()).padStart(2, "0");
-    return BELGIAN_HOLIDAYS.includes(`${year}-${month}-${day}`);
+    return BELGIAN_HOLIDAYS.includes(toIsoDate(currentDate));
   }
 
   function formatDate(date) {
@@ -490,7 +466,7 @@
     });
   }
 
-  loadHolidaysFromCSV().then(() => {
+  Promise.all([loadHolidaysFromCSV(), loadClosingDays()]).then(() => {
     updateStoreStatus();
     setInterval(updateStoreStatus, 60 * 1000);
     const statusMq = window.matchMedia("(max-width: 900px)");

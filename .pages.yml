@@ -1,0 +1,50 @@
+# Formulier voor de zaakvoerder in Pages CMS (https://app.pagescms.org)
+settings:
+  config: false
+content:
+  - name: sluitingsdagen
+    label: Verlof en sluitingsdagen
+    type: file
+    path: data/sluitingsdagen.json
+    format: json
+    fields:
+      - name: verlof
+        label: Verlof
+        description: Periodes waarin de winkel dicht is. Officiële feestdagen staan al automatisch op de website.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{van} tot {tot}"
+        fields:
+          - name: van
+            label: Eerste dag gesloten
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: tot
+            label: Laatste dag gesloten
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+      - name: sluitingsdagen
+        label: Losse sluitingsdagen
+        description: Eén dag uitzonderlijk gesloten, bijvoorbeeld voor een opleiding.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{datum} {reden}"
+        fields:
+          - name: datum
+            label: Datum
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: reden
+            label: Reden
+            description: Komt op de website te staan, bijvoorbeeld "Opleiding" wordt "Gesloten (Opleiding)". Mag leeg blijven.
+            type: string
