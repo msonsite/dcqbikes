@@ -33,5 +33,6 @@ const HOLIDAY_DATES = [
 // Social links (pas aan als URL's wijzigen)
 const STORE_LINKS = {
     facebook: "https://www.facebook.com/DCQBikes",
+    instagram: "https://www.instagram.com/dcqbikes/",
     linkedin: "https://www.linkedin.com/company/dcqbikes",
 };

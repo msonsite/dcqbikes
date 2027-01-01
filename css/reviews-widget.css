@@ -1,0 +1,116 @@
+/* Look of the Featurable reviews widget. Loaded inside its shadow root by js/main.js.
+   Custom properties (--bg-soft, --accent, ...) come from styles.css. */
+.widget,
+.widget__container,
+.widget__body,
+.parent,
+.carousel {
+  position: static !important;
+}
+
+.widget__container,
+.widget__body,
+.parent,
+.slick-slider,
+.slick-list {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.carousel {
+  max-width: none !important;
+  margin: 0 -8px !important;
+  padding: 0 !important;
+}
+
+/* Equal height cards */
+.carousel .slick-slider .slick-list .slick-track {
+  display: flex !important;
+  align-items: stretch !important;
+}
+
+.slick-slide {
+  height: auto !important;
+}
+
+.slick-slide,
+.slick-slide > div,
+.slick-slide > div > div,
+.carousel__card {
+  display: flex !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.slick-slide {
+  flex: 0 0 auto;
+}
+
+.carousel__card {
+  padding: 0 8px !important;
+}
+
+.review {
+  height: auto !important;
+  max-width: none !important;
+  padding: 1.4rem !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bg-soft) !important;
+  box-shadow: none !important;
+}
+
+.review p,
+.review span,
+.review button {
+  font-family: var(--font-body) !important;
+  color: #fff !important;
+}
+
+.review .review__date--md,
+.review button {
+  color: var(--text-muted) !important;
+}
+
+.review button:hover {
+  color: #fff !important;
+}
+
+/* Arrows beside the heading, which sits above the widget */
+.carousel__btn {
+  top: -4.25rem !important;
+  right: 0 !important;
+  left: auto !important;
+  width: 2.75rem !important;
+  height: 2.75rem !important;
+  margin: 0 !important;
+  transform: none !important;
+  border: 0 !important;
+  border-radius: var(--radius) !important;
+  background: var(--bg-soft) !important;
+  box-shadow: none !important;
+  color: #fff !important;
+}
+
+.carousel__btn--left {
+  right: 3.25rem !important;
+}
+
+.carousel__btn:hover {
+  background: var(--accent) !important;
+}
+
+.carousel__btn:focus-visible,
+.review button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+[class*="Carousel-module__branding"] {
+  display: none !important;
+}
+
+/* A profile photo that fails to load shows its alt text under the initial: hide that text */
+.review img {
+  color: transparent;
+}

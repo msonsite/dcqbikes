@@ -100,7 +100,7 @@
         : "";
 
     const article = document.createElement("article");
-    article.className = "bike-card reveal" + (bike.highlight ? " bike-card--highlight" : "");
+    article.className = "bike-card" + (bike.highlight ? " bike-card--highlight" : "");
 
     function mediaButton(photo, alt, extraClass) {
       return (
@@ -180,6 +180,53 @@
     if (occasionWrap) occasionWrap.hidden = !occasionGrid.children.length;
   }
   if (!grid.children.length) grid.hidden = true;
+
+  /* Productfoto's hebben elk een andere witrand. Meet waar de fiets staat, zodat
+     alle fietsen even groot zijn en met de wielen op de vloerlijn staan. */
+  function fitBike(img) {
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    const w = 240;
+    const h = Math.round((w * nh) / nw);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let data;
+    try {
+      ctx.drawImage(img, 0, 0, w, h);
+      data = ctx.getImageData(0, 0, w, h).data;
+    } catch {
+      return; /* foto van een ander domein: gewone weergave */
+    }
+    let x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        /* Donker genoeg om fiets te zijn, niet de zachte schaduw */
+        if (data[i + 3] > 60 && Math.min(data[i], data[i + 1], data[i + 2]) < 120) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 <= x0 || y1 <= y0) return;
+    /* Alles in delen van de kaderbreedte; het kader is 3:2 */
+    const boxH = 2 / 3;
+    const scale = Math.min(0.88 / ((x1 - x0 + 1) / w), (boxH * 0.96) / ((y1 - y0 + 1) / w));
+    img.style.width = scale * 100 + "%";
+    img.style.left = (0.46 - (scale * (x0 + x1 + 1)) / 2 / w) * 100 + "%";
+    img.style.bottom = ((-scale * (h - y1 - 1)) / w / boxH) * 100 + "%";
+    img.classList.add("is-fitted");
+  }
+
+  grid.querySelectorAll(".bike-card__media img").forEach((img) => {
+    if (img.complete && img.naturalWidth) fitBike(img);
+    else img.addEventListener("load", () => fitBike(img), { once: true });
+  });
 
   /* Lightbox for featured bike photos */
   (function initFeaturedLightbox() {
@@ -285,23 +332,4 @@
       openLightbox(img.currentSrc || img.src, img.alt, caption);
     });
   })();
-
-  /* Re-observe new cards for reveal animation if IO exists */
-  if ("IntersectionObserver" in window) {
-    const cards = section.querySelectorAll(".bike-card.reveal");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-    cards.forEach((el) => io.observe(el));
-  } else {
-    section.querySelectorAll(".bike-card.reveal").forEach((el) => el.classList.add("is-in"));
-  }
 })();

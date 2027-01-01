@@ -63,7 +63,21 @@
       navToggle.setAttribute("aria-label", "Menu openen");
     }
     const go = () => {
-      scrollToHash(href, "smooth");
+      if (!scrollToHash(href, "smooth")) return;
+      /* The page can change height while it scrolls (reviews still loading): correct the
+         landing once, unless the visitor has started scrolling. */
+      const stop = new AbortController();
+      ["wheel", "touchstart", "keydown", "pointerdown"].forEach((type) => {
+        window.addEventListener(type, () => stop.abort(), { passive: true, signal: stop.signal });
+      });
+      window.addEventListener(
+        "scrollend",
+        () => {
+          stop.abort();
+          scrollToHash(href, "smooth");
+        },
+        { signal: stop.signal }
+      );
     };
     window.requestAnimationFrame(() => window.requestAnimationFrame(go));
   });
@@ -157,23 +171,30 @@
     loadAnalytics();
   }
 
-  /* Reveal on scroll */
-  const reveals = document.querySelectorAll(".reveal");
-  if (reveals.length && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-    );
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("is-in"));
+  /* Reviews: Featurable renders in a shadow root, so its stylesheet has to go inside it */
+  const reviewsHost = document.querySelector(".reviews-widget");
+  if (reviewsHost && "MutationObserver" in window) {
+    const styleReviews = () => {
+      const wrapper = Array.from(reviewsHost.querySelectorAll("div")).find((el) => el.shadowRoot);
+      if (!wrapper) return false;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/css/reviews-widget.css?v=20270102a";
+      /* The carousel measures its width in JS: let it measure again with the new layout */
+      link.addEventListener("load", () => {
+        window.dispatchEvent(new Event("resize"));
+        window.setTimeout(() => reviewsHost.classList.add("is-ready"), 600);
+      });
+      link.addEventListener("error", () => reviewsHost.classList.add("is-ready"));
+      wrapper.shadowRoot.appendChild(link);
+      return true;
+    };
+    if (!styleReviews()) {
+      const reviewsObserver = new MutationObserver(() => {
+        if (styleReviews()) reviewsObserver.disconnect();
+      });
+      reviewsObserver.observe(reviewsHost, { childList: true, subtree: true });
+    }
   }
 
   /* Contact video: ensure play after load */
@@ -412,7 +433,7 @@
       } else if (isHoliday(now)) {
         statusClass = "closed";
         statusShort = "Feestdag";
-        statusDetailed = "Gesloten (Feestdag)";
+        statusDetailed = "Gesloten (feestdag)";
       } else {
         const currentDay = now.getDay();
         const currentTime = now.getHours() * 60 + now.getMinutes();
@@ -484,10 +505,13 @@
   (function applyStoreLinks() {
     if (typeof STORE_LINKS === "undefined" || !STORE_LINKS) return;
     const fb = document.getElementById("footer-facebook");
+    const ig = document.getElementById("footer-instagram");
     const li = document.getElementById("footer-linkedin");
     if (fb && STORE_LINKS.facebook) fb.href = STORE_LINKS.facebook;
+    if (ig && STORE_LINKS.instagram) ig.href = STORE_LINKS.instagram;
     if (li && STORE_LINKS.linkedin) li.href = STORE_LINKS.linkedin;
     if (fb && !STORE_LINKS.facebook) fb.hidden = true;
+    if (ig && !STORE_LINKS.instagram) ig.hidden = true;
     if (li && !STORE_LINKS.linkedin) li.hidden = true;
   })();
 
@@ -575,56 +599,5 @@
         }
       });
     });
-  })();
-
-  /* Wij staan voor … rotator */
-  (function () {
-    const root = document.querySelector(".statement-rotate");
-    const slot = root && root.querySelector(".statement-rotate__slot");
-    if (!slot) return;
-
-    const items = Array.prototype.slice.call(
-      slot.querySelectorAll(".statement-rotate__item")
-    );
-    if (items.length < 2) return;
-
-    const motionQuery =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-    const prefersReducedMotion = () => !!(motionQuery && motionQuery.matches);
-
-    let index = items.findIndex((item) => item.classList.contains("is-active"));
-    if (index < 0) index = 0;
-    items.forEach((item, i) => {
-      item.classList.toggle("is-active", i === index);
-      item.classList.remove("is-exit");
-    });
-
-    const HOLD_MS = 2600;
-    const TRANSITION_MS = 480;
-    let exitTimer;
-
-    function tick() {
-      const current = items[index];
-      const nextIndex = (index + 1) % items.length;
-      const next = items[nextIndex];
-
-      if (prefersReducedMotion()) {
-        current.classList.remove("is-active", "is-exit");
-        next.classList.add("is-active");
-      } else {
-        current.classList.remove("is-active");
-        current.classList.add("is-exit");
-        next.classList.add("is-active");
-        window.clearTimeout(exitTimer);
-        exitTimer = window.setTimeout(() => {
-          current.classList.remove("is-exit");
-        }, TRANSITION_MS);
-      }
-
-      index = nextIndex;
-      window.setTimeout(tick, HOLD_MS);
-    }
-
-    window.setTimeout(tick, HOLD_MS);
   })();
 })();
