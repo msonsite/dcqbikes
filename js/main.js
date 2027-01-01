@@ -323,21 +323,16 @@
   }
 
   /* Filled in by the shop owner through Pages CMS (.pages.yml) */
-  async function loadList(url) {
-    try {
-      const response = await fetch(url, { cache: "no-cache" });
-      const list = response.ok ? await response.json() : [];
-      return Array.isArray(list) ? list : [];
-    } catch {
-      return []; /* Without this file the normal opening hours apply */
-    }
-  }
-
   async function loadClosingDays() {
-    [VACATION_PERIODS, CLOSING_DAYS] = await Promise.all([
-      loadList("/data/verlof.json"),
-      loadList("/data/sluitingsdagen.json"),
-    ]);
+    try {
+      const response = await fetch("/data/sluitingsdagen.json", { cache: "no-cache" });
+      if (!response.ok) return;
+      const data = await response.json();
+      VACATION_PERIODS = data.verlof || [];
+      CLOSING_DAYS = data.sluitingsdagen || [];
+    } catch {
+      /* Without this file the normal opening hours apply */
+    }
   }
 
   async function loadHolidaysFromCSV() {

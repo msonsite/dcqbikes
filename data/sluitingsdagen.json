@@ -1,5 +1,12 @@
-[
-  { "datum": "2025-11-19", "reden": "Opleiding" },
-  { "datum": "2026-07-14", "reden": "Gesloten wegens event" },
-  { "datum": "2026-12-02", "reden": "Opleiding" }
-]
+{
+  "verlof": [
+    { "van": "2025-12-24", "tot": "2026-01-01" },
+    { "van": "2026-08-10", "tot": "2026-08-19" },
+    { "van": "2026-12-22", "tot": "2026-12-26" }
+  ],
+  "sluitingsdagen": [
+    { "datum": "2025-11-19", "reden": "Opleiding" },
+    { "datum": "2026-07-14", "reden": "Gesloten wegens event" },
+    { "datum": "2026-12-02", "reden": "Opleiding" }
+  ]
+}

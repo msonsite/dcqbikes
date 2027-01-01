@@ -2,41 +2,44 @@
 settings:
   config: false
 content:
-  - name: verlof
-    label: Verlof
-    description: Periodes waarin de winkel dicht is. Officiële feestdagen staan al automatisch op de website.
-    type: file
-    path: data/verlof.json
-    format: json
-    list:
-      collapsible:
-        collapsed: true
-        summary: "{van} tot {tot}"
-    fields:
-      - name: van
-        label: Eerste dag gesloten
-        type: date
-        required: true
-      - name: tot
-        label: Laatste dag gesloten
-        type: date
-        required: true
   - name: sluitingsdagen
-    label: Losse sluitingsdagen
-    description: Dagen waarop de winkel uitzonderlijk dicht is, bijvoorbeeld voor een opleiding.
+    label: Verlof en sluitingsdagen
+    description: Officiële feestdagen staan al automatisch op de website.
     type: file
     path: data/sluitingsdagen.json
     format: json
-    list:
-      collapsible:
-        collapsed: true
-        summary: "{datum} - {reden}"
     fields:
-      - name: datum
-        label: Datum
-        type: date
-        required: true
-      - name: reden
-        label: Reden
-        description: Verschijnt op de website als "Gesloten (Opleiding)". Mag leeg blijven.
-        type: string
+      - name: verlof
+        label: Verlof
+        description: Periodes waarin de winkel dicht is.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{van} tot {tot}"
+        fields:
+          - name: van
+            label: Eerste dag gesloten
+            type: date
+            required: true
+          - name: tot
+            label: Laatste dag gesloten
+            type: date
+            required: true
+      - name: sluitingsdagen
+        label: Losse sluitingsdagen
+        description: Dagen waarop de winkel uitzonderlijk dicht is, bijvoorbeeld voor een opleiding.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{datum} - {reden}"
+        fields:
+          - name: datum
+            label: Datum
+            type: date
+            required: true
+          - name: reden
+            label: Reden
+            description: Verschijnt op de website als "Gesloten (Opleiding)". Mag leeg blijven.
+            type: string
