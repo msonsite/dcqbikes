@@ -23,6 +23,14 @@
  */
 const FEATURED_BIKES = [
   {
+    image: "oxfordcitybelt.webp",
+    brand: "Oxford",
+    model: "City Belt",
+    price: 1299,
+    description:
+      "Stille stadsfiets zonder motor. Gates riemaandrijving, naafversnelling met 7 versnellingen, hydraulische schijfremmen en dynamoverlichting.",
+  },
+  {
     image: "trenergysilvesn7.webp",
     brand: "Trenergy",
     model: "Silves FHM N7",
@@ -41,7 +49,7 @@ const FEATURED_BIKES = [
   {
     image: "victoriatresalo7.avif",
     brand: "Victoria",
-    model: "Tresalo 7 Wave",
+    model: "Tresalo 7 Diamant",
     price: 3499,
     description:
       "Veelzijdige e-bike voor stad en tochten. Bosch Performance Line, 540 Wh accu, Nexus 5, Gates riemaandrijving en Kiox 300 display.",
@@ -55,12 +63,28 @@ const FEATURED_BIKES = [
       "Comfortabele e-bike met trapeze-frame. Bosch Performance Line, 800 Wh accu, Nexus 5, Gates riemaandrijving en Kiox 300 display.",
   },
   {
-    image: "conwaycaironcfs.avif",
+    image: "qiocompactp5.avif",
+    brand: "Qio",
+    model: "Compact P5",
+    price: 3799,
+    description:
+      "Compacte e-bike op 20 inch wielen met lage instap. Bosch Performance Line (75 Nm), 545 Wh accu, Nexus 5, Gates riemaandrijving en Purion 200 display.",
+  },
+  {
+    image: "conwaycaironcfs2wave.webp",
     brand: "Conway",
     model: "Cairon C FS 2.0",
-    price: 4199,
+    price: 3999,
     description:
       "Volledig geveerde e-SUV. Bosch Performance Line PX, 800 Wh PowerTube, Shimano Cues 9-speed en Purion 200 display.",
+  },
+  {
+    image: "conwaycaironsuv6wave.webp",
+    brand: "Conway",
+    model: "Cairon SUV 6.0 Wave",
+    price: 4799,
+    description:
+      "Comfortabele e-SUV met lage instap. Bosch Performance Line CX, 800 Wh PowerTube, elektronisch schakelen met Shimano Deore Di2 12-speed en Kiox 500 display.",
   },
   {
     image: "nortacitytourbgreen.webp",

@@ -837,19 +837,19 @@ ul {
 }
 
 .featured__head {
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
 }
 
 .featured__head h3 {
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 .featured__head p {
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   color: var(--text-dark-muted);
 }
 
@@ -857,7 +857,7 @@ ul {
 .featured__track {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(2.5rem, 5vw, 4rem) 0;
+  gap: clamp(3rem, 6vw, 5rem) 0;
   min-width: 0;
 }
 
@@ -873,8 +873,10 @@ ul {
   background: var(--light);
 }
 
-/* multiply drops the white photo background; featured-bikes.js sizes the bike and sets it on the floor */
+/* multiply drops the white photo background, brightness first lifts off-white to pure white;
+   featured-bikes.js sizes the bike and sets it on the floor */
 .featured__track .bike-card__media img {
+  filter: brightness(1.04);
   mix-blend-mode: multiply;
 }
 
@@ -886,11 +888,23 @@ ul {
 }
 
 .featured__track .bike-card__body {
-  padding: 1rem 1.5rem 0 0;
+  padding: 1.35rem 2rem 0 0;
   border-top: 2px solid var(--text-dark);
 }
 
+/* Fixed row height, so model names line up whatever the logo's shape */
+.featured__track .bike-card__brand {
+  height: 2.6rem;
+  margin: 0 0 1.1rem;
+}
+
+.featured__track .bike-card__brand img {
+  height: var(--logo-h, 1.4rem);
+  max-width: 100%;
+}
+
 .featured__track .bike-card__meta {
+  flex: none;
   flex-direction: row;
   align-items: baseline;
   justify-content: space-between;
@@ -898,16 +912,21 @@ ul {
 }
 
 .featured__track .bike-card__body h4 {
-  font-size: 1.1rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
 }
 
 .featured__track .bike-card__price {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   color: var(--text-dark);
+}
+
+.bike-card__nowrap {
+  white-space: nowrap;
 }
 
 .bike-card {
@@ -2221,6 +2240,12 @@ ul {
   .featured__track {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* Odd number of bikes: let the floor line run on under the empty spot */
+  .featured__track .bike-card:last-child:nth-child(odd) .bike-card__body {
+    margin-right: -100%;
+    padding-right: calc(100% + 2rem);
+  }
 }
 
 @media (max-width: 900px) {
@@ -2428,11 +2453,24 @@ ul {
   }
 
   .featured__track {
-    gap: 2rem 0;
+    gap: 2.75rem 0;
   }
 
   .featured__track .bike-card__body {
-    padding: 0.75rem 0.75rem 0 0;
+    padding: 0.9rem 0.9rem 0 0;
+  }
+
+  .featured__track .bike-card:last-child:nth-child(odd) .bike-card__body {
+    padding-right: calc(100% + 0.9rem);
+  }
+
+  .featured__track .bike-card__brand {
+    height: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .featured__track .bike-card__brand img {
+    height: calc(var(--logo-h, 1.4rem) * 0.76);
   }
 
   .featured__track .bike-card__meta {
@@ -2440,12 +2478,12 @@ ul {
   }
 
   .featured__track .bike-card__body h4 {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
   }
 
   .featured__track .bike-card__price {
     margin-top: 0.2rem;
-    font-size: 1.1rem;
+    font-size: 0.95rem;
   }
 
   .bike-card__body {

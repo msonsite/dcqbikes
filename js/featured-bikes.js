@@ -56,22 +56,40 @@
       .replace(/"/g, "&quot;");
   }
 
+  /* Logo's zonder witrand. rem is de hoogte, per merk gekozen zodat ze even zwaar ogen. */
   const BRAND_LOGOS = {
-    Victoria: "/assets/images/brands/large/victoriablack.png",
-    Conway: "/assets/images/brands/large/Conway_Wortmarke.png",
-    Norta: "/assets/images/brands/large/norta.png",
-    Oxford: "/assets/images/brands/large/oxfordlogo.webp",
-    Qio: "/assets/images/brands/large/qio.png",
-    Trenergy: "/assets/images/brands/large/trenergylogo.webp",
-    Aureus: "/assets/images/brands/large/aureus.webp",
+    Victoria: { file: "victoria", width: 748, height: 140, rem: 1.4 },
+    Conway: { file: "conway", width: 1014, height: 119, rem: 1.1 },
+    Norta: { file: "norta", width: 466, height: 108, rem: 1.55 },
+    Oxford: { file: "oxford", width: 428, height: 74, rem: 1.35 },
+    Qio: { file: "qio", width: 497, height: 210, rem: 1.85 },
+    Trenergy: { file: "trenergy", width: 272, height: 54, rem: 1.7 },
   };
 
-  function brandLogoSrc(bike) {
-    if (bike.brandLogo) return imageSrc(bike.brandLogo);
-    const brand = (bike.brand || "").trim();
-    const mapped = BRAND_LOGOS[brand];
-    if (mapped === null) return "";
-    return mapped || "";
+  function brandMarkup(bike, brand) {
+    const logo = BRAND_LOGOS[brand];
+    if (bike.brandLogo || logo) {
+      const src = bike.brandLogo
+        ? imageSrc(bike.brandLogo)
+        : "/assets/images/brands/card/" + logo.file + ".webp";
+      const size =
+        logo && !bike.brandLogo
+          ? ' width="' + logo.width + '" height="' + logo.height +
+            '" style="--logo-h: ' + logo.rem + 'rem"'
+          : "";
+      return (
+        '<p class="bike-card__brand"><img src="' +
+        escapeHtml(src) +
+        '" alt="' +
+        escapeHtml(brand || "Merk") +
+        '" loading="lazy"' +
+        size +
+        " /></p>"
+      );
+    }
+    return brand
+      ? '<p class="bike-card__brand bike-card__brand--text">' + escapeHtml(brand) + "</p>"
+      : "";
   }
 
   const fragment = document.createDocumentFragment();
@@ -82,19 +100,8 @@
     const title = [brand, model].filter(Boolean).join(" ");
     const src = imageSrc(bike.image);
     const priceLabel = formatPrice(bike.price);
-    const logoSrc = brandLogoSrc(bike);
 
-    const brandHtml = logoSrc
-      ? '<p class="bike-card__brand"><img src="' +
-        escapeHtml(logoSrc) +
-        '" alt="' +
-        escapeHtml(brand || "Merk") +
-        '" loading="lazy" height="22" /></p>'
-      : brand
-        ? '<p class="bike-card__brand bike-card__brand--text">' +
-          escapeHtml(brand) +
-          "</p>"
-        : "";
+    const brandHtml = brandMarkup(bike, brand);
 
     const article = document.createElement("article");
     article.className = "bike-card";
@@ -115,7 +122,12 @@
       '<div class="bike-card__body">' +
       brandHtml +
       '<div class="bike-card__meta">' +
-      (model ? "<h4>" + escapeHtml(model) + "</h4>" : "") +
+      (model
+        ? "<h4>" +
+          /* Typenummers zoals B-4050 niet afbreken op het koppelteken */
+          escapeHtml(model).replace(/\S+-\S+/g, '<span class="bike-card__nowrap">$&</span>') +
+          "</h4>"
+        : "") +
       (priceLabel
         ? '<p class="bike-card__price">' + escapeHtml(priceLabel) + "</p>"
         : "") +
@@ -165,7 +177,7 @@
     if (x1 <= x0 || y1 <= y0) return;
     /* Alles in delen van de kaderbreedte; het kader is 3:2 */
     const boxH = 2 / 3;
-    const scale = Math.min(0.88 / ((x1 - x0 + 1) / w), (boxH * 0.96) / ((y1 - y0 + 1) / w));
+    const scale = Math.min(0.82 / ((x1 - x0 + 1) / w), (boxH * 0.9) / ((y1 - y0 + 1) / w));
     img.style.width = scale * 100 + "%";
     img.style.left = (0.46 - (scale * (x0 + x1 + 1)) / 2 / w) * 100 + "%";
     img.style.bottom = ((-scale * (h - y1 - 1)) / w / boxH) * 100 + "%";
