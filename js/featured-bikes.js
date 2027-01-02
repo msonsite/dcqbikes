@@ -75,9 +75,6 @@
   }
 
   const fragment = document.createDocumentFragment();
-  const occasionFragment = document.createDocumentFragment();
-  const occasionWrap = document.getElementById("occasion");
-  const occasionGrid = document.getElementById("occasion-grid");
 
   bikes.forEach((bike) => {
     const brand = (bike.brand || "").trim();
@@ -100,66 +97,25 @@
         : "";
 
     const article = document.createElement("article");
-    article.className = "bike-card" + (bike.highlight ? " bike-card--highlight" : "");
+    article.className = "bike-card";
 
-    function mediaButton(photo, alt, extraClass) {
-      return (
-        '<button type="button" class="bike-card__media' +
-        (extraClass ? " " + extraClass : "") +
-        '" aria-label="Vergroot foto van ' +
-        escapeHtml(title || "uitgelichte fiets") +
-        '">' +
-        '<img src="' +
-        escapeHtml(imageSrc(photo)) +
-        '" alt="' +
-        escapeHtml(alt) +
-        '" loading="lazy" width="640" height="400" />' +
-        "</button>"
-      );
-    }
-
-    const gallery = Array.isArray(bike.gallery) ? bike.gallery : [];
-    const smallPhotos = bike.highlight ? gallery : [];
-
-    const mediaHtml = mediaButton(bike.image, title || "Uitgelichte fiets");
-
-    const thumbsHtml = smallPhotos.length
-      ? '<div class="bike-card__thumbs" role="group" aria-label="Meer foto\'s">' +
-        smallPhotos
-          .map(
-            (g, i) =>
-              '<button type="button" class="bike-card__thumb" data-src="' +
-              escapeHtml(imageSrc(g)) +
-              '" aria-label="Vergroot extra foto ' +
-              (i + 1) +
-              '"><img src="' +
-              escapeHtml(imageSrc(g)) +
-              '" alt="" loading="lazy" width="120" height="80" /></button>'
-          )
-          .join("") +
-        "</div>"
-      : "";
-
-    const specs = Array.isArray(bike.specs) ? bike.specs : [];
-    const specsHtml = specs.length
-      ? '<ul class="bike-card__specs">' +
-        specs.map((s) => "<li>" + escapeHtml(s) + "</li>").join("") +
-        "</ul>"
-      : "";
-
-    const tagHtml = bike.tag
-      ? '<p class="bike-card__tag">' + escapeHtml(bike.tag) + "</p>"
-      : "";
+    const mediaHtml =
+      '<button type="button" class="bike-card__media" aria-label="Vergroot foto van ' +
+      escapeHtml(title || "uitgelichte fiets") +
+      '">' +
+      '<img src="' +
+      escapeHtml(src) +
+      '" alt="' +
+      escapeHtml(title || "Uitgelichte fiets") +
+      '" loading="lazy" width="640" height="400" />' +
+      "</button>";
 
     article.innerHTML =
       mediaHtml +
       '<div class="bike-card__body">' +
-      tagHtml +
-      (bike.highlight ? "" : brandHtml) +
+      brandHtml +
       '<div class="bike-card__meta">' +
-      (model || bike.highlight
-        ? "<h4>" + escapeHtml(bike.highlight ? title : model) + "</h4>"
-        : "") +
+      (model ? "<h4>" + escapeHtml(model) + "</h4>" : "") +
       (priceLabel
         ? '<p class="bike-card__price">' + escapeHtml(priceLabel) + "</p>"
         : "") +
@@ -167,19 +123,12 @@
       (bike.description
         ? '<p class="bike-card__desc">' + escapeHtml(bike.description) + "</p>"
         : "") +
-      specsHtml +
-      thumbsHtml +
       "</div>";
 
-    (bike.highlight && occasionGrid ? occasionFragment : fragment).appendChild(article);
+    fragment.appendChild(article);
   });
 
   grid.replaceChildren(fragment);
-  if (occasionGrid) {
-    occasionGrid.replaceChildren(occasionFragment);
-    if (occasionWrap) occasionWrap.hidden = !occasionGrid.children.length;
-  }
-  if (!grid.children.length) grid.hidden = true;
 
   /* Productfoto's hebben elk een andere witrand. Meet waar de fiets staat, zodat
      alle fietsen even groot zijn en met de wielen op de vloerlijn staan. */
@@ -308,14 +257,6 @@
     }
 
     section.addEventListener("click", (e) => {
-      const thumb = e.target.closest(".bike-card__thumb");
-      if (thumb && section.contains(thumb)) {
-        const card = thumb.closest(".bike-card");
-        const h4 = card && card.querySelector("h4");
-        const name = (h4 && h4.textContent.trim()) || "";
-        openLightbox(thumb.getAttribute("data-src"), name, name);
-        return;
-      }
       const trigger = e.target.closest(".bike-card__media");
       if (!trigger || !section.contains(trigger)) return;
       const img = trigger.querySelector("img");
