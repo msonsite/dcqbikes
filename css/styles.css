@@ -878,11 +878,19 @@ ul {
   background: var(--light);
 }
 
-/* multiply drops the white photo background, brightness first lifts off-white to pure white;
-   featured-bikes.js sizes the bike and sets it on the floor */
+/* featured-bikes.js makes the white photo background transparent, sizes the bike and sets it
+   on the floor. multiply is only the fallback: iOS Safari can ignore it */
 .featured__track .bike-card__media img {
-  filter: brightness(1.04);
   mix-blend-mode: multiply;
+}
+
+.featured__track .bike-card__media img.is-cutout {
+  mix-blend-mode: normal;
+}
+
+/* Hidden until the white is gone, so it never flashes */
+.featured__track .bike-card__media img:not(.is-ready) {
+  opacity: 0;
 }
 
 .featured__track .bike-card__media img.is-fitted {

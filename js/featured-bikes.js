@@ -176,9 +176,65 @@
     img.classList.add("is-fitted");
   }
 
+  /* Maakt de witte fotoachtergrond echt transparant. mix-blend-mode alleen volstaat niet:
+     iOS Safari kan die negeren, waardoor rond elke fiets een wit vlak staat. */
+  async function cutOutWhite(img) {
+    const scale = Math.min(1, 1400 / img.naturalWidth);
+    const w = Math.round(img.naturalWidth * scale);
+    const h = Math.round(img.naturalHeight * scale);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const pixels = ctx.getImageData(0, 0, w, h);
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      /* Bijna-wit telt als wit. Hoe lichter de pixel, hoe transparanter: zo blijft de schaduw zacht. */
+      const r = Math.min(255, d[i] * 1.04);
+      const g = Math.min(255, d[i + 1] * 1.04);
+      const b = Math.min(255, d[i + 2] * 1.04);
+      const white = Math.min(r, g, b);
+      const alpha = 255 - white;
+      d[i] = alpha ? ((r - white) * 255) / alpha : 0;
+      d[i + 1] = alpha ? ((g - white) * 255) / alpha : 0;
+      d[i + 2] = alpha ? ((b - white) * 255) / alpha : 0;
+      d[i + 3] = alpha;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) return;
+    /* De vergrote weergave blijft de originele foto gebruiken */
+    img.dataset.full = img.currentSrc || img.src;
+    img.src = URL.createObjectURL(blob);
+    img.classList.add("is-cutout");
+    await img.decode();
+  }
+
+  async function prepareBike(img) {
+    try {
+      /* Safari meldt "load" soms voor de foto gedecodeerd is; dan is het canvas nog leeg */
+      await img.decode();
+    } catch {
+      /* gewoon verder proberen */
+    }
+    fitBike(img);
+    try {
+      await cutOutWhite(img);
+    } catch {
+      /* foto van een ander domein: mix-blend-mode in de CSS vangt dit op */
+    }
+    img.classList.add("is-ready");
+  }
+
   grid.querySelectorAll(".bike-card__media img").forEach((img) => {
-    if (img.complete && img.naturalWidth) fitBike(img);
-    else img.addEventListener("load", () => fitBike(img), { once: true });
+    if (img.complete && img.naturalWidth) prepareBike(img);
+    else {
+      img.addEventListener("load", () => prepareBike(img), { once: true });
+      img.addEventListener("error", () => img.classList.add("is-ready"), { once: true });
+    }
   });
 
   /* Lightbox for featured bike photos */
@@ -274,7 +330,7 @@
         "";
       const model = (modelEl && modelEl.textContent.trim()) || "";
       const caption = [brand, model].filter(Boolean).join(" ");
-      openLightbox(img.currentSrc || img.src, img.alt, caption);
+      openLightbox(img.dataset.full || img.currentSrc || img.src, img.alt, caption);
     });
   })();
 })();
