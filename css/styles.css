@@ -1331,6 +1331,36 @@ ul {
   color: #fff;
 }
 
+/* The story by year: year in the margin, text beside it */
+.about-years {
+  max-width: 38rem;
+  margin: clamp(1.5rem, 2.5vw, 2rem) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-years li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  column-gap: clamp(1rem, 2vw, 1.75rem);
+  align-items: baseline;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.about-years li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.about-years strong {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
 /* Team: same two columns as the story above it */
 .about-team {
   display: grid;
@@ -1383,6 +1413,13 @@ ul {
 
 .about-team span {
   color: var(--text-muted);
+}
+
+.about-team li p {
+  margin-top: 0.6rem;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .about-copy__lead .dcq-kurt-egg-trigger {
