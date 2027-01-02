@@ -197,16 +197,22 @@
     }
   }
 
-  /* Contact video: ensure play after load */
+  /* Contact video: only download and play it once it comes into view */
   const contactVideo = document.querySelector(".contact-media__video");
   if (contactVideo) {
-    const tryPlay = () => {
-      contactVideo.play().catch(() => {});
+    let inView = false;
+    const update = () => {
+      if (inView && !document.hidden) contactVideo.play().catch(() => {});
+      else contactVideo.pause();
     };
-    tryPlay();
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) tryPlay();
-    });
+    new IntersectionObserver(
+      (entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        update();
+      },
+      { rootMargin: "200px" }
+    ).observe(contactVideo);
+    document.addEventListener("visibilitychange", update);
   }
 
   /* Contact form → Formspree (same endpoint as old site) */

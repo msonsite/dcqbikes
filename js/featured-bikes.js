@@ -1,26 +1,25 @@
 /**
- * Rendert uitgelichte fietsen vanuit data/featured-bikes.js
- * Pas FEATURED_BIKES aan: deze file hoef je normaal niet te wijzigen.
+ * Rendert de showroomselectie vanuit data/fietsen.json.
+ * De zaakvoerder beheert die lijst via Pages CMS (.pages.yml): deze file hoef je normaal niet te wijzigen.
  */
-(function () {
+(async function () {
   const section = document.getElementById("uitgelicht");
   const grid = document.getElementById("featured-grid");
   if (!section || !grid) return;
 
-  const bikes = (
-    typeof FEATURED_BIKES !== "undefined" && Array.isArray(FEATURED_BIKES)
-      ? FEATURED_BIKES.slice()
-      : []
-  ).sort((a, b) => {
-    const priceA = Number(a && a.price);
-    const priceB = Number(b && b.price);
-    const hasA = Number.isFinite(priceA);
-    const hasB = Number.isFinite(priceB);
-    if (hasA && hasB) return priceA - priceB;
-    if (hasA) return -1;
-    if (hasB) return 1;
-    return 0;
-  });
+  let bikes = [];
+  try {
+    const response = await fetch("/data/fietsen.json", { cache: "no-cache" });
+    if (response.ok) bikes = (await response.json()).fietsen || [];
+  } catch {
+    /* Zonder lijst blijft de sectie verborgen */
+  }
+
+  /* Van laagste naar hoogste prijs, fietsen zonder prijs achteraan */
+  const sortPrice = (bike) => Number(bike.prijs) || Infinity;
+  bikes = bikes
+    .filter((bike) => bike && bike.model && bike.foto)
+    .sort((a, b) => (sortPrice(a) === sortPrice(b) ? 0 : sortPrice(a) - sortPrice(b)));
 
   if (!bikes.length) {
     section.hidden = true;
@@ -66,42 +65,38 @@
     Trenergy: { file: "trenergy", width: 272, height: 54, rem: 1.7 },
   };
 
-  function brandMarkup(bike, brand) {
+  function brandMarkup(brand) {
     const logo = BRAND_LOGOS[brand];
-    if (bike.brandLogo || logo) {
-      const src = bike.brandLogo
-        ? imageSrc(bike.brandLogo)
-        : "/assets/images/brands/card/" + logo.file + ".webp";
-      const size =
-        logo && !bike.brandLogo
-          ? ' width="' + logo.width + '" height="' + logo.height +
-            '" style="--logo-h: ' + logo.rem + 'rem"'
-          : "";
-      return (
-        '<p class="bike-card__brand"><img src="' +
-        escapeHtml(src) +
-        '" alt="' +
-        escapeHtml(brand || "Merk") +
-        '" loading="lazy"' +
-        size +
-        " /></p>"
-      );
+    if (!logo) {
+      return brand
+        ? '<p class="bike-card__brand bike-card__brand--text">' + escapeHtml(brand) + "</p>"
+        : "";
     }
-    return brand
-      ? '<p class="bike-card__brand bike-card__brand--text">' + escapeHtml(brand) + "</p>"
-      : "";
+    return (
+      '<p class="bike-card__brand"><img src="/assets/images/brands/card/' +
+      logo.file +
+      '.webp" alt="' +
+      escapeHtml(brand) +
+      '" loading="lazy" width="' +
+      logo.width +
+      '" height="' +
+      logo.height +
+      '" style="--logo-h: ' +
+      logo.rem +
+      'rem" /></p>'
+    );
   }
 
   const fragment = document.createDocumentFragment();
 
   bikes.forEach((bike) => {
-    const brand = (bike.brand || "").trim();
+    const brand = (bike.merk || "").trim();
     const model = (bike.model || "").trim();
     const title = [brand, model].filter(Boolean).join(" ");
-    const src = imageSrc(bike.image);
-    const priceLabel = formatPrice(bike.price);
+    const src = imageSrc(bike.foto);
+    const priceLabel = formatPrice(bike.prijs);
 
-    const brandHtml = brandMarkup(bike, brand);
+    const brandHtml = brandMarkup(brand);
 
     const article = document.createElement("article");
     article.className = "bike-card";
@@ -132,9 +127,6 @@
         ? '<p class="bike-card__price">' + escapeHtml(priceLabel) + "</p>"
         : "") +
       "</div>" +
-      (bike.description
-        ? '<p class="bike-card__desc">' + escapeHtml(bike.description) + "</p>"
-        : "") +
       "</div>";
 
     fragment.appendChild(article);

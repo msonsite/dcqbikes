@@ -1,7 +1,54 @@
 # Formulier voor de zaakvoerder in Pages CMS (https://app.pagescms.org)
 settings:
   config: false
+media:
+  - name: fietsfotos
+    label: Fietsfoto's
+    input: assets/images/uitgelicht
+    output: /assets/images/uitgelicht
+    extensions: [jpg, jpeg, png, webp, avif]
+    rename: safe
+    maxsize: 5MB
 content:
+  - name: fietsen
+    label: Fietsen in de showroom
+    description: De selectie op de website. De volgorde gaat automatisch van de laagste naar de hoogste prijs.
+    type: file
+    path: data/fietsen.json
+    format: json
+    fields:
+      - name: fietsen
+        label: Fietsen
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{merk} {model} - € {prijs}"
+        fields:
+          - name: merk
+            label: Merk
+            type: select
+            required: true
+            options:
+              values: [Victoria, Conway, Norta, Oxford, Qio, Trenergy]
+          - name: model
+            label: Model
+            type: string
+            required: true
+          - name: prijs
+            label: Prijs in euro
+            description: Alleen het getal, zonder punt of euroteken. Bijvoorbeeld 2999.
+            type: number
+            required: true
+            options:
+              min: 0
+          - name: foto
+            label: Foto
+            description: Zijaanzicht op een witte achtergrond, met het voorwiel rechts. Maximaal 5 MB.
+            type: image
+            required: true
+            options:
+              media: fietsfotos
   - name: sluitingsdagen
     label: Verlof en sluitingsdagen
     description: Officiële feestdagen staan al automatisch op de website.

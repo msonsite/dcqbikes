@@ -1,0 +1,58 @@
+{
+  "fietsen": [
+    {
+      "merk": "Oxford",
+      "model": "City Belt",
+      "prijs": 1299,
+      "foto": "/assets/images/uitgelicht/oxfordcitybelt.webp"
+    },
+    {
+      "merk": "Trenergy",
+      "model": "Silves FHM N7",
+      "prijs": 1799,
+      "foto": "/assets/images/uitgelicht/trenergysilvesn7.webp"
+    },
+    {
+      "merk": "Victoria",
+      "model": "Tresalo 5 Wave",
+      "prijs": 2999,
+      "foto": "/assets/images/uitgelicht/victoriatresalo5.avif"
+    },
+    {
+      "merk": "Victoria",
+      "model": "Tresalo 7 Diamant",
+      "prijs": 3499,
+      "foto": "/assets/images/uitgelicht/victoriatresalo7.avif"
+    },
+    {
+      "merk": "Victoria",
+      "model": "Tresalo 9 Trapeze",
+      "prijs": 3999,
+      "foto": "/assets/images/uitgelicht/victoriatresalo9.avif"
+    },
+    {
+      "merk": "Qio",
+      "model": "Compact P5",
+      "prijs": 3799,
+      "foto": "/assets/images/uitgelicht/qiocompactp5.avif"
+    },
+    {
+      "merk": "Conway",
+      "model": "Cairon C FS 2.0",
+      "prijs": 3999,
+      "foto": "/assets/images/uitgelicht/conwaycaironcfs2wave.webp"
+    },
+    {
+      "merk": "Conway",
+      "model": "Cairon SUV 6.0 Wave",
+      "prijs": 4799,
+      "foto": "/assets/images/uitgelicht/conwaycaironsuv6wave.webp"
+    },
+    {
+      "merk": "Norta",
+      "model": "City&Tour B-4050",
+      "prijs": 4999,
+      "foto": "/assets/images/uitgelicht/nortacitytourbgreen.webp"
+    }
+  ]
+}
