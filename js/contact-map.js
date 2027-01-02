@@ -1,5 +1,5 @@
 /**
- * Contact map (MapLibre + OpenFreeMap Positron).
+ * Contact map (MapLibre + OpenFreeMap Liberty).
  * Loads on desktop when the map container is ready/visible.
  */
 (function () {
@@ -9,7 +9,7 @@
 
   const LNG = 3.0999836;
   const LAT = 51.1799715;
-  const STYLE = "https://tiles.openfreemap.org/styles/positron";
+  const STYLE = "https://tiles.openfreemap.org/styles/liberty";
   const ML_VERSION = "4.7.1";
   const ML_CSS = "https://unpkg.com/maplibre-gl@" + ML_VERSION + "/dist/maplibre-gl.css";
   const ML_JS = "https://unpkg.com/maplibre-gl@" + ML_VERSION + "/dist/maplibre-gl.js";
@@ -115,7 +115,7 @@
           container: canvas,
           style: STYLE,
           center: [LNG, LAT],
-          zoom: 14.4,
+          zoom: 15,
           cooperativeGestures: true,
           attributionControl: { compact: true },
         });
@@ -139,6 +139,10 @@
         .setLngLat([LNG, LAT])
         .addTo(map);
 
+      /* Zonder deze laag staat het label van de bushalte onder het icoon, niet half achter het logo */
+      map.on("load", () => {
+        if (map.getLayer("poi_transit")) map.setLayoutProperty("poi_transit", "visibility", "none");
+      });
       map.on("load", scheduleResize);
       map.on("idle", scheduleResize);
 

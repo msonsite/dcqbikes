@@ -1286,7 +1286,7 @@ ul {
   }
 }
 
-/* About: a modest photo of Kurt beside the title and the story */
+/* About: the photo of Kurt runs from the top of the title to the last line of the story */
 .about {
   display: grid;
   grid-template-columns: min(25rem, 35%) minmax(0, 1fr);
@@ -1300,11 +1300,11 @@ ul {
 
 .about-photo {
   grid-area: 1 / 1 / span 2;
-  align-self: start;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
+  /* No height of its own: the text sets the height, the photo fills it */
+  height: 0;
+  min-height: 100%;
   object-fit: cover;
   object-position: 57% 50%;
 }
@@ -1408,6 +1408,8 @@ ul {
   }
 
   .about-photo {
+    height: auto;
+    min-height: 0;
     aspect-ratio: 3 / 2;
     margin-bottom: 1.5rem;
     object-position: 50% 45%;
